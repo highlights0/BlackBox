@@ -14,7 +14,6 @@ import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
-import android.os.Environment;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
@@ -51,8 +50,6 @@ import top.niunaijun.blackbox.fake.frameworks.BUserManager;
 import top.niunaijun.blackbox.fake.frameworks.BXposedManager;
 import top.niunaijun.blackbox.fake.hook.HookManager;
 import top.niunaijun.blackbox.proxy.ProxyManifest;
-import top.niunaijun.blackbox.utils.FileUtils;
-import top.niunaijun.blackbox.utils.ShellUtils;
 import top.niunaijun.blackbox.utils.Slog;
 import top.niunaijun.blackbox.utils.compat.BuildCompat;
 import top.niunaijun.blackbox.utils.compat.BundleCompat;
@@ -130,7 +127,6 @@ public class BlackBoxCore extends ClientConfiguration {
         String processName = getProcessName(getContext());
         if (processName.equals(BlackBoxCore.getHostPkg())) {
             mProcessType = ProcessType.Main;
-            startLogcat();
         } else if (processName.endsWith(getContext().getString(R.string.black_box_service_name))) {
             mProcessType = ProcessType.Server;
         } else {
@@ -154,7 +150,7 @@ public class BlackBoxCore extends ClientConfiguration {
                 }
             }
         }
-        PineConfig.debug = true;
+        PineConfig.debug = false;
         PineConfig.debuggable = true;
         HookManager.get().init();
     }
@@ -416,15 +412,6 @@ public class BlackBoxCore extends ClientConfiguration {
     @Override
     public boolean requestInstallPackage(File file, int userId) {
         return mClientConfiguration.requestInstallPackage(file, userId);
-    }
-
-    private void startLogcat() {
-        new Thread(() -> {
-            File file = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), getContext().getPackageName() + "_logcat.txt");
-            FileUtils.deleteDir(file);
-            ShellUtils.execCommand("logcat -c", false);
-            ShellUtils.execCommand("logcat -f " + file.getAbsolutePath(), false);
-        }).start();
     }
 
     private static String getProcessName(Context context) {

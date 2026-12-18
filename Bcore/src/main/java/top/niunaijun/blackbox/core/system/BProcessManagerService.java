@@ -198,7 +198,8 @@ public class BProcessManagerService implements ISystemService {
 
     public void onProcessDie(ProcessRecord record) {
         synchronized (mProcessLock) {
-            record.kill();
+            // The client's Binder is already dead. Do not signal a stale PID here:
+            // it could have been reused before this callback acquired the lock.
             Map<String, ProcessRecord> process = mProcessMap.get(record.buid);
             if (process != null) {
                 process.remove(record.processName);
