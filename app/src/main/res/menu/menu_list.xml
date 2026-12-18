@@ -10,6 +10,12 @@
     </item>
 
     <item
+            android:id="@+id/list_show_system_apps"
+            android:title="@string/show_system_apps"
+            android:checkable="true"
+            app:showAsAction="never" />
+
+    <item
             android:id="@+id/list_search"
             android:title="@string/filter"
             android:icon="@drawable/ic_search"

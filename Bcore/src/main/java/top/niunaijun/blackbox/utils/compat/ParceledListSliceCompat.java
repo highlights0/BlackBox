@@ -28,4 +28,17 @@ public class ParceledListSliceCompat {
 		BRParceledListSlice.get(slice).setLastSlice(true);
 		return slice;
 	}
+
+    /** Android 17 uses a specialized ParceledListSlice subclass for package lists. */
+    public static Object create(Method method, List<?> list) throws ReflectiveOperationException {
+        Class<?> returnType = method.getReturnType();
+        if (returnType.isInstance(list)) {
+            return list;
+        }
+        if (returnType == BRParceledListSlice.getRealClass()) {
+            return create(list);
+        }
+        // Construct the declared type; returning its base slice fails at the Java proxy boundary.
+        return returnType.getConstructor(List.class).newInstance(list);
+    }
 }

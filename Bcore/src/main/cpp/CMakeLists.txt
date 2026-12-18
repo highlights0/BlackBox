@@ -30,6 +30,10 @@ add_library( # Sets the name of the library.
         ${SRC4}
         )
 
+# Keep LOAD segments compatible with Android devices using 16 KB pages,
+# including builds made with older NDKs whose linker defaults to 4 KB.
+set_property(TARGET blackbox APPEND_STRING PROPERTY LINK_FLAGS " -Wl,-z,max-page-size=16384")
+
 # Searches for a specified prebuilt library and stores the path as a
 # variable. Because CMake includes system libraries in the search path by
 # default, you only need to specify the name of the public NDK library

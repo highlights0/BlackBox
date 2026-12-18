@@ -1,13 +1,14 @@
 package top.niunaijun.blackbox.fake.service.context.providers;
 
+import android.os.Bundle;
 import android.os.IInterface;
 
 import java.lang.reflect.Method;
 
-import black.android.content.BRAttributionSource;
 import top.niunaijun.blackbox.BlackBoxCore;
 import top.niunaijun.blackbox.fake.hook.ClassInvocationStub;
-import top.niunaijun.blackbox.utils.compat.ContextCompat;
+import top.niunaijun.blackbox.utils.compat.AccountSettingsCompat;
+import top.niunaijun.blackbox.utils.compat.AttributionSourceCompat;
 
 /**
  * Created by Milk on 4/8/21.
@@ -52,12 +53,14 @@ public class SystemProviderStub extends ClassInvocationStub implements BContentP
         if ("asBinder".equals(method.getName())) {
             return method.invoke(mBase, args);
         }
+        Bundle accountSetting = AccountSettingsCompat.call(method, args);
+        if (accountSetting != null) return accountSetting;
         if (args != null && args.length > 0) {
             Object arg = args[0];
             if (arg instanceof String) {
                 args[0] = BlackBoxCore.getHostPkg();
-            } else if (arg.getClass().getName().equals(BRAttributionSource.getRealClass().getName())) {
-                ContextCompat.fixAttributionSourceState(arg, BlackBoxCore.getHostUid());
+            } else if (arg != null && "android.content.AttributionSource".equals(arg.getClass().getName())) {
+                args[0] = AttributionSourceCompat.withIdentity(arg, BlackBoxCore.getHostPkg(), BlackBoxCore.getHostUid());
             }
         }
         return method.invoke(mBase, args);

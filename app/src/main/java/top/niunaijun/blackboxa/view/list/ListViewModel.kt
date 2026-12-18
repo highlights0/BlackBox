@@ -23,9 +23,9 @@ class ListViewModel(private val repo: AppsRepository) : BaseViewModel() {
         }
     }
 
-    fun getInstallAppList(userID:Int){
+    fun getInstallAppList(userID:Int, showSystemApps: Boolean = false){
         launchOnUI {
-            repo.getInstalledAppList(userID,loadingLiveData,appsLiveData)
+            repo.getInstalledAppList(userID,loadingLiveData,appsLiveData,showSystemApps)
         }
     }
 

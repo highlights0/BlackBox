@@ -1,5 +1,8 @@
 package top.niunaijun.blackbox.fake.service.context;
 
+import android.net.Uri;
+import android.os.IInterface;
+
 import java.lang.reflect.Method;
 
 import black.android.content.BRIContentServiceStub;
@@ -7,6 +10,7 @@ import black.android.os.BRServiceManager;
 import top.niunaijun.blackbox.fake.hook.BinderInvocationStub;
 import top.niunaijun.blackbox.fake.hook.MethodHook;
 import top.niunaijun.blackbox.fake.hook.ProxyMethod;
+import top.niunaijun.blackbox.utils.compat.AccountSettingsCompat;
 
 /**
  * Created by Milk on 4/6/21.
@@ -41,7 +45,19 @@ public class ContentServiceStub extends BinderInvocationStub {
     public static class RegisterContentObserver extends MethodHook {
         @Override
         protected Object hook(Object who, Method method, Object[] args) throws Throwable {
+            if (args[0] instanceof Uri) {
+                AccountSettingsCompat.registerObserver((Uri) args[0], (IInterface) args[2]);
+            }
             return 0;
+        }
+    }
+
+    @ProxyMethod("unregisterContentObserver")
+    public static class UnregisterContentObserver extends MethodHook {
+        @Override
+        protected Object hook(Object who, Method method, Object[] args) throws Throwable {
+            AccountSettingsCompat.unregisterObserver((IInterface) args[0]);
+            return method.invoke(who, args);
         }
     }
 

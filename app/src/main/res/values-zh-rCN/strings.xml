@@ -3,6 +3,7 @@
     <string name="choose">手动选择</string>
     <string name="choose_app">选择应用</string>
     <string name="installed_app">已安装应用</string>
+    <string name="show_system_apps">显示系统应用（含登录服务）</string>
     <string name="installed_module">已安装模块</string>
     <string name="empty_empty">空空如也</string>
     <string name="filter">过滤</string>

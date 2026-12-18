@@ -2,7 +2,6 @@ package top.niunaijun.blackboxa.data
 
 import android.content.pm.ApplicationInfo
 import android.net.Uri
-import android.util.Log
 import android.webkit.URLUtil
 import androidx.core.content.edit
 import androidx.lifecycle.MutableLiveData
@@ -32,7 +31,7 @@ class AppsRepository {
     val TAG: String = "AppsRepository"
     private var mInstalledList = mutableListOf<AppInfo>()
 
-    fun previewInstallList() {
+    fun previewInstallList(showSystemApps: Boolean = false) {
         synchronized(mInstalledList) {
             val installedApplications: List<ApplicationInfo> =
                 getPackageManager().getInstalledApplications(0)
@@ -41,7 +40,9 @@ class AppsRepository {
             for (installedApplication in installedApplications) {
                 val file = File(installedApplication.sourceDir)
 
-                if ((installedApplication.flags and ApplicationInfo.FLAG_SYSTEM) != 0) continue
+                // Login providers can be preinstalled system apps without a launcher activity.
+                if (!showSystemApps && (installedApplication.flags and ApplicationInfo.FLAG_SYSTEM) != 0) continue
+                if (installedApplication.packageName == App.getContext().packageName) continue
 
                 if (!AbiUtils.isSupport(file)) continue
 
@@ -66,12 +67,14 @@ class AppsRepository {
     fun getInstalledAppList(
         userID: Int,
         loadingLiveData: MutableLiveData<Boolean>,
-        appsLiveData: MutableLiveData<List<InstalledAppBean>>
+        appsLiveData: MutableLiveData<List<InstalledAppBean>>,
+        showSystemApps: Boolean = false
     ) {
         loadingLiveData.postValue(true)
         synchronized(mInstalledList) {
+            // Publish the fresh scan, rather than refreshing a cache after displaying it.
+            previewInstallList(showSystemApps)
             val blackBoxCore = BlackBoxCore.get()
-            Log.d(TAG, mInstalledList.joinToString(","))
             val newInstalledList = mInstalledList.map {
                 InstalledAppBean(
                     it.name,
@@ -96,6 +99,7 @@ class AppsRepository {
 
         loadingLiveData.postValue(true)
         synchronized(mInstalledList) {
+            previewInstallList()
             val blackBoxCore = BlackBoxCore.get()
             val moduleList = mInstalledList.filter {
                 it.isXpModule

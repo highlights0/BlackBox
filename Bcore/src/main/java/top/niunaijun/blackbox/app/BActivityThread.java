@@ -325,7 +325,10 @@ public class BActivityThread extends IBActivityThread.Stub {
         } catch (Throwable ignored) {
         }
 
-        PackageInfo packageInfo = BlackBoxCore.getBPackageManager().getPackageInfo(packageName, PackageManager.GET_PROVIDERS, BActivityThread.getUserId());
+        // SDKs read manifest client IDs from Context.getApplicationInfo().metaData
+        // during Application/Provider initialization, before querying PackageManager.
+        PackageInfo packageInfo = BlackBoxCore.getBPackageManager().getPackageInfo(packageName,
+                PackageManager.GET_PROVIDERS | PackageManager.GET_META_DATA, BActivityThread.getUserId());
         ApplicationInfo applicationInfo = packageInfo.applicationInfo;
         if (packageInfo.providers == null) {
             packageInfo.providers = new ProviderInfo[]{};

@@ -170,7 +170,7 @@ public class IActivityManagerProxy extends ClassInvocationStub {
                             .set(providerInfo);
                     Reflector.with(content)
                             .field("provider")
-                            .set(new ContentProviderStub().wrapper(BRContentProviderNative.get().asInterface(providerBinder), BActivityThread.getAppPackageName()));
+                            .set(new ContentProviderStub().wrapperVirtual(BRContentProviderNative.get().asInterface(providerBinder), BActivityThread.getAppPackageName()));
                 }
 
                 return content;
