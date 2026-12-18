@@ -39,7 +39,8 @@ class ListActivity : BaseActivity() {
         showSystemApps = getPreferences(MODE_PRIVATE).getBoolean("showSystemApps", false)
         setContentView(viewBinding.root)
 
-        initToolbar(viewBinding.toolbarLayout.toolbar, R.string.installed_app, true)
+        initToolbar(viewBinding.toolbarLayout.toolbar,
+            if (onlyShowXp) R.string.add_module else R.string.add_app, true)
 
         mAdapter = RVAdapter<InstalledAppBean>(this,ListAdapter()).bind(viewBinding.recyclerView).setItemClickListener { _, item, _ ->
             finishWithResult(item.packageName)
@@ -77,10 +78,8 @@ class ListActivity : BaseActivity() {
 
         if (onlyShowXp) {
             viewModel.getInstalledModules()
-            viewBinding.toolbarLayout.toolbar.setTitle(R.string.installed_module)
         } else {
             viewModel.getInstallAppList(userID, showSystemApps)
-            viewBinding.toolbarLayout.toolbar.setTitle(R.string.installed_app)
         }
 
         viewModel.loadingLiveData.observe(this) {

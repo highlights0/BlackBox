@@ -26,7 +26,6 @@ import top.niunaijun.blackboxa.util.ShortcutUtil
 import top.niunaijun.blackboxa.util.inflate
 import top.niunaijun.blackboxa.util.toast
 import top.niunaijun.blackboxa.view.base.LoadingActivity
-import top.niunaijun.blackboxa.view.main.MainActivity
 import java.text.SimpleDateFormat
 import java.util.*
 import kotlin.math.abs
@@ -161,7 +160,7 @@ class AppsFragment : Fragment() {
         val yU = y - e.rawY
 
         if (abs(yU) > min) {
-            (requireActivity() as MainActivity).showFloatButton(yU < 0)
+            (parentFragment as? AppsPageFragment)?.showFloatButton(yU < 0)
         }
     }
 
@@ -344,9 +343,13 @@ class AppsFragment : Fragment() {
         viewModel.install(source, userID)
     }
 
+    fun refreshApps() {
+        viewModel.getInstalledApps(userID)
+    }
+
 
     private fun scanUser() {
-        (requireActivity() as MainActivity).scanUser()
+        (parentFragment as? AppsPageFragment)?.scanUsers()
     }
 
     private fun showLoading() {

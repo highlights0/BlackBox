@@ -7,4 +7,15 @@
     <color name="primary_text">#212121</color>
     <color name="secondary_text">#757575</color>
     <color name="white">#FFFFFFFF</color>
+    <color name="ui_background">#FFF8FC</color>
+    <color name="ui_surface">#FFFFFF</color>
+    <color name="ui_surface_soft">#FAF0F8</color>
+    <color name="ui_surface_variant">#F0E5EE</color>
+    <color name="ui_navigation">#F4E9F2</color>
+    <color name="ui_accent">#89288D</color>
+    <color name="ui_accent_container">#FFD8F3</color>
+    <color name="ui_selection">#F3D9EE</color>
+    <color name="ui_on_surface">#281D29</color>
+    <color name="ui_muted">#786B79</color>
+    <color name="ui_outline">#DED3DD</color>
 </resources>

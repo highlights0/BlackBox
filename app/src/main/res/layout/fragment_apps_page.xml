@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/ui_background">
+    <LinearLayout android:id="@+id/space_header" android:layout_width="match_parent" android:layout_height="48dp"
+        android:gravity="center_vertical" android:paddingStart="20dp" android:paddingEnd="12dp" app:layout_constraintTop_toTopOf="parent">
+        <TextView android:id="@+id/space_name" android:layout_width="wrap_content" android:layout_height="match_parent"
+            android:maxWidth="220dp" android:ellipsize="end" android:maxLines="1" android:gravity="center_vertical"
+            android:textColor="@color/ui_on_surface" android:textSize="15sp" />
+        <ImageButton android:id="@+id/edit_space" android:layout_width="48dp" android:layout_height="48dp"
+            android:src="@drawable/ic_edit_space" android:contentDescription="@string/rename_space" android:background="?attr/selectableItemBackgroundBorderless" />
+    </LinearLayout>
+    <com.google.android.material.card.MaterialCardView android:id="@+id/apps_card" android:layout_width="0dp" android:layout_height="0dp"
+        android:layout_marginStart="12dp" android:layout_marginEnd="12dp" android:layout_marginBottom="4dp"
+        app:cardBackgroundColor="@color/ui_surface_soft" app:cardCornerRadius="28dp" app:cardElevation="0dp"
+        app:layout_constraintTop_toBottomOf="@id/space_header" app:layout_constraintBottom_toTopOf="@id/dots_indicator"
+        app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent">
+        <FrameLayout android:layout_width="match_parent" android:layout_height="match_parent">
+            <androidx.viewpager2.widget.ViewPager2 android:id="@+id/viewPager" android:layout_width="match_parent" android:layout_height="match_parent" />
+            <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton android:id="@+id/fab"
+                android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="bottom|end"
+                android:layout_margin="16dp" android:text="@string/add_app" android:textAllCaps="false" android:textColor="@color/ui_on_surface"
+                android:contentDescription="@string/add_app" app:icon="@drawable/ic_add" app:iconTint="@color/ui_on_surface"
+                app:backgroundTint="@color/ui_accent_container" app:cornerRadius="18dp" />
+        </FrameLayout>
+    </com.google.android.material.card.MaterialCardView>
+    <com.tbuonomo.viewpagerdotsindicator.WormDotsIndicator android:id="@+id/dots_indicator"
+        android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:layout_marginBottom="12dp"
+        app:dotsSize="7dp" app:dotsSpacing="4dp" app:dotsCornerRadius="7dp" app:dotsColor="@color/ui_accent"
+        app:dotsStrokeColor="@color/ui_outline" app:dotsStrokeWidth="1dp" app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" />
+</androidx.constraintlayout.widget.ConstraintLayout>

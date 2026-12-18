@@ -1,199 +1,125 @@
 package top.niunaijun.blackboxa.view.main
 
+import android.app.Activity
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
+import android.os.Build
 import android.view.Menu
 import android.view.MenuItem
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.core.content.edit
-import androidx.viewpager2.widget.ViewPager2
-import com.afollestad.materialdialogs.MaterialDialog
-import com.afollestad.materialdialogs.input.input
-import top.niunaijun.blackbox.BlackBoxCore
-import top.niunaijun.blackbox.fake.frameworks.BXposedManager
+import android.view.View
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
 import top.niunaijun.blackboxa.R
-import top.niunaijun.blackboxa.app.App
-import top.niunaijun.blackboxa.app.AppManager
 import top.niunaijun.blackboxa.databinding.ActivityMainBinding
-import top.niunaijun.blackboxa.util.Resolution
 import top.niunaijun.blackboxa.util.inflate
-import top.niunaijun.blackboxa.util.toast
-import top.niunaijun.blackboxa.view.apps.AppsFragment
+import top.niunaijun.blackboxa.view.apps.AppsPageFragment
 import top.niunaijun.blackboxa.view.base.LoadingActivity
-import top.niunaijun.blackboxa.view.fake.FakeManagerActivity
-import top.niunaijun.blackboxa.view.list.ListActivity
-import top.niunaijun.blackboxa.view.setting.SettingActivity
+import top.niunaijun.blackboxa.view.setting.SettingFragment
+import top.niunaijun.blackboxa.view.xp.XpFragment
 
-
+/** A single home screen with three persistent, independent destinations. */
 class MainActivity : LoadingActivity() {
-
     private val viewBinding: ActivityMainBinding by inflate()
-
-    private lateinit var mViewPagerAdapter: ViewPagerAdapter
-
-    private val fragmentList = mutableListOf<AppsFragment>()
-
-    private var currentUser = 0
+    private var selectedSection = R.id.nav_apps
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(viewBinding.root)
-        initToolbar(viewBinding.toolbarLayout.toolbar, R.string.app_name)
-        initViewPager()
-        initFab()
-        initToolbarSubTitle()
+        window.statusBarColor = ContextCompat.getColor(this, R.color.ui_background)
+        window.navigationBarColor = ContextCompat.getColor(this, R.color.ui_navigation)
+        if (Build.VERSION.SDK_INT >= 23) {
+            window.decorView.systemUiVisibility = window.decorView.systemUiVisibility or View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
+        }
+        if (Build.VERSION.SDK_INT >= 26) {
+            window.decorView.systemUiVisibility = window.decorView.systemUiVisibility or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+        }
+        initToolbar(viewBinding.toolbarLayout.toolbar, R.string.nav_apps)
+        val initialSection = savedInstanceState?.getInt(STATE_SECTION)
+            ?: intent.getIntExtra(EXTRA_SECTION, R.id.nav_apps)
+        viewBinding.bottomNavigation.selectedItemId = validSection(initialSection)
+        viewBinding.bottomNavigation.setOnItemSelectedListener { showSection(it) }
+        showSection(validSection(initialSection))
     }
 
-    private fun initToolbarSubTitle() {
-        updateUserRemark(0)
-        //hack code
-        viewBinding.toolbarLayout.toolbar.getChildAt(1).setOnClickListener {
-            MaterialDialog(this).show {
-                title(res = R.string.userRemark)
-                input(
-                    hintRes = R.string.userRemark,
-                    prefill = viewBinding.toolbarLayout.toolbar.subtitle
-                ) { _, input ->
-                    AppManager.mRemarkSharedPreferences.edit {
-                        putString("Remark$currentUser", input.toString())
-                        viewBinding.toolbarLayout.toolbar.subtitle = input
-                    }
-                }
-                positiveButton(res = R.string.done)
-                negativeButton(res = R.string.cancel)
+    private fun showSection(section: Int): Boolean {
+        if (supportFragmentManager.isStateSaved) return false
+        val tag = when (section) {
+            R.id.nav_modules -> "home.modules"
+            R.id.nav_settings -> "home.settings"
+            else -> "home.apps"
+        }
+        val target = supportFragmentManager.findFragmentByTag(tag) ?: when (section) {
+            R.id.nav_modules -> XpFragment()
+            R.id.nav_settings -> SettingFragment()
+            else -> AppsPageFragment()
+        }
+        val transaction = supportFragmentManager.beginTransaction().setReorderingAllowed(true)
+        for (fragment in supportFragmentManager.fragments) {
+            if (fragment.tag?.startsWith("home.") == true && fragment !== target) {
+                transaction.hide(fragment).setMaxLifecycle(fragment, Lifecycle.State.STARTED)
             }
         }
-    }
-
-    private fun initViewPager() {
-
-        val userList = BlackBoxCore.get().users
-        userList.forEach {
-            fragmentList.add(AppsFragment.newInstance(it.id))
-        }
-
-        currentUser = userList.firstOrNull()?.id ?: 0
-        fragmentList.add(AppsFragment.newInstance(userList.size))
-
-        mViewPagerAdapter = ViewPagerAdapter(this)
-        mViewPagerAdapter.replaceData(fragmentList)
-        viewBinding.viewPager.adapter = mViewPagerAdapter
-        viewBinding.dotsIndicator.setViewPager2(viewBinding.viewPager)
-        viewBinding.viewPager.registerOnPageChangeCallback(object :
-            ViewPager2.OnPageChangeCallback() {
-            override fun onPageSelected(position: Int) {
-                super.onPageSelected(position)
-                currentUser = fragmentList[position].userID
-                updateUserRemark(currentUser)
-                showFloatButton(true)
-            }
+        if (!target.isAdded) transaction.add(R.id.page_container, target, tag)
+        else transaction.show(target)
+        transaction.setMaxLifecycle(target, Lifecycle.State.RESUMED)
+            .setPrimaryNavigationFragment(target).commitNow()
+        selectedSection = validSection(section)
+        supportActionBar?.setTitle(when (selectedSection) {
+            R.id.nav_modules -> R.string.nav_modules
+            R.id.nav_settings -> R.string.nav_settings
+            else -> R.string.nav_apps
         })
-
-    }
-
-    private fun initFab() {
-        viewBinding.fab.setOnClickListener {
-            val userId = viewBinding.viewPager.currentItem
-            val intent = Intent(this, ListActivity::class.java)
-            intent.putExtra("userID", userId)
-            apkPathResult.launch(intent)
-        }
-    }
-
-    fun showFloatButton(show: Boolean) {
-        val tranY: Float = Resolution.convertDpToPixel(120F, App.getContext())
-        val time = 200L
-        if (show) {
-            viewBinding.fab.animate().translationY(0f).alpha(1f).setDuration(time)
-                .start()
-        } else {
-            viewBinding.fab.animate().translationY(tranY).alpha(0f).setDuration(time)
-                .start()
-        }
-    }
-
-    fun scanUser() {
-        val userList = BlackBoxCore.get().users
-
-        if (fragmentList.size == userList.size) {
-            fragmentList.add(AppsFragment.newInstance(fragmentList.size))
-        } else if (fragmentList.size > userList.size + 1) {
-            fragmentList.removeLast()
-        }
-
-        mViewPagerAdapter.notifyDataSetChanged()
-
-    }
-
-    private fun updateUserRemark(userId: Int) {
-        var remark = AppManager.mRemarkSharedPreferences.getString("Remark$userId", "User $userId")
-        if (remark.isNullOrEmpty()) {
-            remark = "User $userId"
-        }
-
-        viewBinding.toolbarLayout.toolbar.subtitle = remark
-    }
-
-    private val apkPathResult =
-        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-            if (it.resultCode == RESULT_OK) {
-                it.data?.let { data ->
-                    val userId = data.getIntExtra("userID", 0)
-                    val source = data.getStringExtra("source")
-                    if (source != null) {
-                        fragmentList[userId].installApk(source)
-                    }
-                }
-
-            }
-        }
-
-    override fun onCreateOptionsMenu(menu: Menu?): Boolean {
-        menuInflater.inflate(R.menu.menu_main, menu)
+        invalidateOptionsMenu()
         return true
     }
 
-    override fun onOptionsItemSelected(item: MenuItem?): Boolean {
-        when (item?.itemId) {
-            R.id.main_git -> {
-                val intent =
-                    Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/FBlackBox/BlackBox"))
-                startActivity(intent)
-            }
-
-            R.id.main_setting -> {
-                SettingActivity.start(this)
-            }
-
-            R.id.main_tg -> {
-                val intent =
-                    Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/fvblackbox"))
-                startActivity(intent)
-            }
-
-            R.id.fake_location -> {
-//                toast("Still Developing")
-                val intent = Intent(this, FakeManagerActivity::class.java)
-                intent.putExtra("userID", 0)
-                startActivity(intent)
-            }
-
-            R.id.main_refresh_process -> {
-                BXposedManager.get().killAllProcesses()
-                toast(R.string.refresh_process_done)
-            }
-        }
-
+    override fun onCreateOptionsMenu(menu: Menu): Boolean {
+        if (selectedSection == R.id.nav_modules) menuInflater.inflate(R.menu.menu_modules, menu)
         return true
+    }
+
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        if (item.itemId == R.id.modules_refresh) {
+            (supportFragmentManager.findFragmentByTag("home.modules") as? XpFragment)?.refreshModules()
+            return true
+        }
+        return super.onOptionsItemSelected(item)
+    }
+
+    override fun onNewIntent(intent: Intent?) {
+        super.onNewIntent(intent)
+        if (intent != null) {
+            setIntent(intent)
+            viewBinding.bottomNavigation.selectedItemId = validSection(intent.getIntExtra(EXTRA_SECTION, R.id.nav_apps))
+        }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putInt(STATE_SECTION, selectedSection)
+        super.onSaveInstanceState(outState)
+    }
+
+    override fun onBackPressed() {
+        if (selectedSection != R.id.nav_apps) viewBinding.bottomNavigation.selectedItemId = R.id.nav_apps
+        else super.onBackPressed()
+    }
+
+    private fun validSection(section: Int): Int = when (section) {
+        R.id.nav_modules, R.id.nav_settings -> section
+        else -> R.id.nav_apps
     }
 
     companion object {
-        fun start(context: Context) {
+        private const val STATE_SECTION = "home.section"
+        private const val EXTRA_SECTION = "home.destination"
+
+        fun start(context: Context, section: Int = R.id.nav_apps) {
             val intent = Intent(context, MainActivity::class.java)
+                .putExtra(EXTRA_SECTION, section)
+                .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            if (context !is Activity) intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             context.startActivity(intent)
         }
     }
-
 }

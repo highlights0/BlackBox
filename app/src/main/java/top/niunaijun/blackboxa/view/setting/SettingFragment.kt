@@ -1,17 +1,22 @@
 package top.niunaijun.blackboxa.view.setting
 
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
+import android.os.Build
+import android.view.View
+import androidx.core.content.ContextCompat
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
-import androidx.preference.SwitchPreferenceCompat
+import com.afollestad.materialdialogs.MaterialDialog
 import top.niunaijun.blackbox.BlackBoxCore
 import top.niunaijun.blackboxa.R
 import top.niunaijun.blackboxa.app.AppManager
+import top.niunaijun.blackbox.fake.frameworks.BXposedManager
 import top.niunaijun.blackboxa.util.toast
 import top.niunaijun.blackboxa.view.chook.LibcHookActivity
 import top.niunaijun.blackboxa.view.gms.GmsManagerActivity
-import top.niunaijun.blackboxa.view.xp.XpActivity
+import top.niunaijun.blackboxa.view.fake.FakeManagerActivity
 
 /**
  *
@@ -21,28 +26,21 @@ import top.niunaijun.blackboxa.view.xp.XpActivity
  */
 class SettingFragment : PreferenceFragmentCompat() {
 
-    private lateinit var xpEnable: SwitchPreferenceCompat
-
-    private lateinit var xpModule: Preference
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        val background = ContextCompat.getColor(requireContext(), R.color.ui_background)
+        view.setBackgroundColor(background)
+        listView.setBackgroundColor(background)
+    }
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         setPreferencesFromResource(R.xml.setting, rootKey)
+        val info = requireContext().packageManager.getPackageInfo(requireContext().packageName, 0)
+        val code = if (Build.VERSION.SDK_INT >= 28) info.longVersionCode else info.versionCode.toLong()
+        findPreference<Preference>("about_version")?.summary = getString(
+            R.string.apk_version_format, info.versionName.orEmpty(), code)
 
-        xpEnable = findPreference("xp_enable")!!
-        xpEnable.isChecked = BlackBoxCore.get().isXPEnable
-
-
-        xpEnable.setOnPreferenceChangeListener { _, newValue ->
-            BlackBoxCore.get().isXPEnable = (newValue == true)
-            true
-        }
-        //xp模块跳转
-        xpModule = findPreference("xp_module")!!
-        xpModule.setOnPreferenceClickListener {
-            val intent = Intent(requireActivity(), XpActivity::class.java)
-            requireContext().startActivity(intent)
-            true
-        }
+        initTools()
         //按应用禁用 libc GOT hook（反作弊兼容）
         val libcHookPreference: Preference = findPreference("libc_hook_disable")!!
         libcHookPreference.setOnPreferenceClickListener {
@@ -70,6 +68,29 @@ class SettingFragment : PreferenceFragmentCompat() {
             val mDaemonEnable = AppManager.mBlackBoxLoader.daemonEnable()
             daemonPreference.setDefaultValue(mDaemonEnable)
             daemonPreference
+        }
+    }
+
+    private fun initTools() {
+        findPreference<Preference>("virtual_location")?.setOnPreferenceClickListener {
+            startActivity(Intent(requireContext(), FakeManagerActivity::class.java).putExtra("userID", 0))
+            true
+        }
+        findPreference<Preference>("refresh_process")?.setOnPreferenceClickListener {
+            MaterialDialog(requireContext()).show {
+                title(R.string.refresh_process)
+                message(R.string.refresh_process_confirm)
+                positiveButton(R.string.done) {
+                    BXposedManager.get().killAllProcesses()
+                    toast(R.string.refresh_process_done)
+                }
+                negativeButton(R.string.cancel)
+            }
+            true
+        }
+        findPreference<Preference>("community")?.setOnPreferenceClickListener {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/fvblackbox")))
+            true
         }
     }
 

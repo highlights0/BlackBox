@@ -1,0 +1,31 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal"
+    android:gravity="center_vertical" android:paddingTop="8dp" android:paddingBottom="8dp" android:background="@color/ui_navigation">
+    <LinearLayout android:id="@+id/nav_apps" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+        android:minHeight="64dp" android:gravity="center" android:orientation="vertical" android:clickable="true" android:focusable="true"
+        android:background="?attr/selectableItemBackground" android:importantForAccessibility="yes">
+        <FrameLayout android:layout_width="64dp" android:layout_height="32dp" android:background="@drawable/bg_navigation_item">
+            <ImageView android:id="@+id/nav_apps_icon" android:layout_width="24dp" android:layout_height="24dp" android:layout_gravity="center" android:src="@drawable/ic_nav_apps" android:importantForAccessibility="no" />
+        </FrameLayout>
+        <TextView android:id="@+id/nav_apps_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp"
+            android:text="@string/nav_apps" android:textSize="12sp" android:includeFontPadding="false" android:importantForAccessibility="no" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/nav_modules" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+        android:minHeight="64dp" android:gravity="center" android:orientation="vertical" android:clickable="true" android:focusable="true"
+        android:background="?attr/selectableItemBackground" android:importantForAccessibility="yes">
+        <FrameLayout android:layout_width="64dp" android:layout_height="32dp" android:background="@drawable/bg_navigation_item">
+            <ImageView android:id="@+id/nav_modules_icon" android:layout_width="24dp" android:layout_height="24dp" android:layout_gravity="center" android:src="@drawable/ic_nav_modules" android:importantForAccessibility="no" />
+        </FrameLayout>
+        <TextView android:id="@+id/nav_modules_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp"
+            android:text="@string/nav_modules" android:textSize="12sp" android:includeFontPadding="false" android:importantForAccessibility="no" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/nav_settings" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+        android:minHeight="64dp" android:gravity="center" android:orientation="vertical" android:clickable="true" android:focusable="true"
+        android:background="?attr/selectableItemBackground" android:importantForAccessibility="yes">
+        <FrameLayout android:layout_width="64dp" android:layout_height="32dp" android:background="@drawable/bg_navigation_item">
+            <ImageView android:id="@+id/nav_settings_icon" android:layout_width="24dp" android:layout_height="24dp" android:layout_gravity="center" android:src="@drawable/ic_nav_settings" android:importantForAccessibility="no" />
+        </FrameLayout>
+        <TextView android:id="@+id/nav_settings_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp"
+            android:text="@string/nav_settings" android:textSize="12sp" android:includeFontPadding="false" android:importantForAccessibility="no" />
+    </LinearLayout>
+</LinearLayout>

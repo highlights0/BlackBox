@@ -8,12 +8,15 @@ import androidx.core.util.AtomicFile;
 
 import java.io.File;
 import java.io.FileOutputStream;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 import top.niunaijun.blackbox.core.env.BEnvironment;
+import top.niunaijun.blackbox.core.config.ModuleScopeRules;
+import top.niunaijun.blackbox.core.config.ModuleScopeStore;
 import top.niunaijun.blackbox.core.system.BProcessManagerService;
 import top.niunaijun.blackbox.core.system.ISystemService;
 import top.niunaijun.blackbox.core.system.user.BUserHandle;
@@ -38,6 +41,7 @@ public class BXposedManagerService extends IBXposedManagerService.Stub implement
     private final Object mLock = new Object();
     private BPackageManagerService mPms;
     private final Map<String, InstalledModule> mCacheModule = new HashMap<>();
+    private final ModuleScopeStore mScopes = new ModuleScopeStore(new File(BEnvironment.getSystemDir(), "module-scopes.properties"));
 
     public static BXposedManagerService get() {
         return sService;
@@ -120,6 +124,42 @@ public class BXposedManagerService extends IBXposedManagerService.Stub implement
         BProcessManagerService.get().killPackageAsUser(packageName, userId);
     }
 
+    @Override
+    public List<String> getModuleScope(String packageName) {
+        try { return mScopes.get(packageName); }
+        catch (IOException | IllegalArgumentException error) { throw new IllegalStateException("Cannot read module scope", error); }
+    }
+
+    @Override
+    public boolean setModuleScope(String packageName, List<String> scope) {
+        if (!mPms.isInstalled(packageName, BUserHandle.USER_XPOSED)) return false;
+        try {
+            mScopes.set(packageName, scope);
+            // Already-loaded code cannot safely be unloaded; apply on the next app start.
+            return true;
+        } catch (IOException | IllegalArgumentException error) {
+            error.printStackTrace();
+            return false;
+        }
+    }
+
+    @Override
+    public List<InstalledModule> getModulesForApp(String packageName, int userId) {
+        List<InstalledModule> result = new ArrayList<>();
+        try {
+            Map<String, List<String>> scopes = mScopes.readAll();
+            for (InstalledModule module : getInstalledModules()) {
+                if (module.enable && ModuleScopeRules.allows(scopes.get(module.packageName), userId, packageName)) {
+                    result.add(module);
+                }
+            }
+        } catch (IOException | IllegalArgumentException error) {
+            // Corrupted scope configuration must not broaden a restricted module's scope.
+            error.printStackTrace();
+        }
+        return result;
+    }
+
 
     private void loadModuleStateLr() {
         File xpModuleConf = BEnvironment.getXPModuleConf();
@@ -176,6 +216,8 @@ public class BXposedManagerService extends IBXposedManagerService.Stub implement
             mXposedConfig.moduleState.remove(packageName);
             saveModuleStateLw();
         }
+        try { mScopes.set(packageName, null); }
+        catch (IOException error) { error.printStackTrace(); }
     }
 
     @Override

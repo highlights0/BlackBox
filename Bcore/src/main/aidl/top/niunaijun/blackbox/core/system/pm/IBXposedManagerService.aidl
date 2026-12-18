@@ -13,4 +13,7 @@ interface IBXposedManagerService {
     List<InstalledModule> getInstalledModules();
     void killAllProcesses();
     void killPackageAsUser(String packageName, int userId);
+    List<String> getModuleScope(String packageName);
+    boolean setModuleScope(String packageName, in List<String> scope);
+    List<InstalledModule> getModulesForApp(String packageName, int userId);
 }

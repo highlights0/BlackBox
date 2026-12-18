@@ -494,7 +494,7 @@ public class BActivityThread extends IBActivityThread.Stub {
 
             boolean isFirstApplication = vPackageName.equals(vProcessName);
 
-            List<InstalledModule> installedModules = BXposedManager.get().getInstalledModules();
+            List<InstalledModule> installedModules = BXposedManager.get().getModulesForApp(vPackageName, getUserId());
             for (InstalledModule installedModule : installedModules) {
                 if (!installedModule.enable) {
                     continue;

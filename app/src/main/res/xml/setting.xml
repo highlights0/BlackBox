@@ -2,21 +2,6 @@
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
         xmlns:app="http://schemas.android.com/apk/res-auto">
 
-    <PreferenceCategory app:title="@string/xp_setting">
-
-        <SwitchPreferenceCompat
-                app:key="xp_enable"
-                app:title="@string/enable_xposed" />
-
-
-        <Preference
-                android:dependency="xp_enable"
-                app:key="xp_module"
-                app:summary="@string/jump_module"
-                app:title="@string/module_setting" />
-
-    </PreferenceCategory>
-
     <PreferenceCategory app:title="@string/other">
 
         <Preference
@@ -43,4 +28,12 @@
 
     </PreferenceCategory>
 
+    <PreferenceCategory app:title="@string/tools_and_support">
+        <Preference app:key="virtual_location" app:title="@string/fake_location" />
+        <Preference app:key="refresh_process" app:title="@string/refresh_process" />
+        <Preference app:key="community" app:title="@string/tg_group" />
+    </PreferenceCategory>
+    <PreferenceCategory app:title="@string/about">
+        <Preference app:key="about_version" app:title="@string/current_apk_version" app:selectable="false" />
+    </PreferenceCategory>
 </PreferenceScreen>

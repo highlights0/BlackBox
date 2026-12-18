@@ -72,6 +72,21 @@ public class BXposedManager extends BlackManager<IBXposedManagerService> {
         return Collections.emptyList();
     }
 
+    public List<String> getModuleScope(String packageName) {
+        try { return getService().getModuleScope(packageName); }
+        catch (RemoteException error) { throw new IllegalStateException("Module scope service unavailable", error); }
+    }
+
+    public boolean setModuleScope(String packageName, List<String> scope) {
+        try { return getService().setModuleScope(packageName, scope); }
+        catch (RemoteException error) { error.printStackTrace(); return false; }
+    }
+
+    public List<InstalledModule> getModulesForApp(String packageName, int userId) {
+        try { return getService().getModulesForApp(packageName, userId); }
+        catch (RemoteException error) { error.printStackTrace(); return Collections.emptyList(); }
+    }
+
     /**
      * 杀掉全部容器应用进程，下次拉起重新 bind、加载最新配置
      */
