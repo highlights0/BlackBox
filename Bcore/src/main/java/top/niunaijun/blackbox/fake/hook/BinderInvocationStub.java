@@ -9,6 +9,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import java.io.FileDescriptor;
+import java.lang.reflect.InvocationTargetException;
 import java.util.Map;
 
 import black.android.os.BRServiceManager;
@@ -46,6 +47,33 @@ public abstract class BinderInvocationStub extends ClassInvocationStub implement
     @Override
     public boolean isBinderAlive() {
         return mBaseBinder.isBinderAlive();
+    }
+
+    // Hidden on the SDK used to build this project. Newer ROMs call this on
+    // cached service binders (e.g. ColorOS's OplusMultiAppManager during launch).
+    // Inheriting IBinder's default implementation throws instead of forwarding.
+    @Nullable
+    public IBinder getExtension() throws RemoteException {
+        try {
+            return (IBinder) IBinder.class.getMethod("getExtension").invoke(mBaseBinder);
+        } catch (NoSuchMethodException e) {
+            // Older Android versions have no binder extensions.
+            return null;
+        } catch (InvocationTargetException e) {
+            Throwable cause = e.getCause();
+            if (cause instanceof RemoteException) {
+                throw (RemoteException) cause;
+            }
+            if (cause instanceof RuntimeException) {
+                throw (RuntimeException) cause;
+            }
+            if (cause instanceof Error) {
+                throw (Error) cause;
+            }
+            throw new IllegalStateException("Unable to get binder extension", cause);
+        } catch (IllegalAccessException e) {
+            throw new IllegalStateException("Unable to access IBinder.getExtension", e);
+        }
     }
 
     @Nullable

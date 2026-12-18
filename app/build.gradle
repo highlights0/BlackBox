@@ -80,6 +80,11 @@ android {
 
     buildTypes {
         debug {
+            // Optional parallel install for Android 17 device verification.
+            if (project.hasProperty('android17Test')) {
+                applicationIdSuffix ".android17"
+                resValue "string", "app_name", "BlackBox Android17测试"
+            }
             debuggable true
             jniDebuggable true
             minifyEnabled false
